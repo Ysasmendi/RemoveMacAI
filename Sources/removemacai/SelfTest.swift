@@ -617,7 +617,21 @@ func selfTest() -> Bool {
       "each scheduled job can be disabled independently")
     Engine.launchctl = { _ in .init(status: 1, output: "could not load job") }
     check(Automation.setWatch(true) != nil && Automation.setWeeklyClean(["installers"]) != nil
-      && Automation.load() == Automation.State(), "a failed schedule is not reported as enabled")
+      && Automation.load() == Automation.State() && arguments(Automation.watchLabel) == nil
+      && arguments(Automation.cleanLabel) == nil, "a failed schedule leaves no active setting or stale agent")
+    Engine.launchctl = { _ in .init(status: 0, output: "") }
+    let oldAgent = Automation.install(Automation.watchLabel, arguments: ["pro", "check"], weekly: false)
+    var starts = 0
+    Engine.launchctl = { args in
+      if args.first == "bootstrap" {
+        starts += 1
+        if starts == 1 { return .init(status: 1, output: "could not load job") }
+      }
+      return .init(status: 0, output: "")
+    }
+    check(oldAgent == nil && Automation.setWatch(true) != nil && !Automation.load().watch && starts == 2
+      && arguments(Automation.watchLabel) == [Automation.binary, "pro", "check"],
+      "a failed update restores the previous login agent")
     let oldFile = scratch.appendingPathComponent("pro.json")
     try? legacy.write(to: oldFile)
     try? FileManager.default.removeItem(at: Automation.url)

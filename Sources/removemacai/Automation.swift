@@ -82,11 +82,24 @@ enum Automation {
 
   static func install(_ label: String, arguments: [String], weekly: Bool) -> String? {
     try? FileManager.default.createDirectory(atPath: agentsFolder, withIntermediateDirectories: true)
+    let path = agentPath(label)
+    let previous = try? Data(contentsOf: URL(fileURLWithPath: path))
     let plist = agent(label: label, arguments: [binary] + arguments, weekly: weekly) as NSDictionary
-    guard plist.write(toFile: agentPath(label), atomically: true) else { return String(localized: "Could not write \(agentPath(label)).") }
+    guard plist.write(toFile: path, atomically: true) else { return String(localized: "Could not write \(path).") }
     _ = Engine.launchctl(["bootout", "gui/\(Engine.uid)/\(label)"])
-    let run = Engine.launchctl(["bootstrap", "gui/\(Engine.uid)", agentPath(label)])
-    return run.ok ? nil : run.output.trimmed
+    let start = ["bootstrap", "gui/\(Engine.uid)", path]
+    let run = Engine.launchctl(start)
+    if run.ok { return nil }
+    // A failed job must not look installed or replace a working login check.
+    if let previous {
+      do {
+        try previous.write(to: URL(fileURLWithPath: path), options: .atomic)
+        _ = Engine.launchctl(start)
+      } catch { return error.localizedDescription }
+    } else {
+      try? FileManager.default.removeItem(atPath: path)
+    }
+    return run.output.trimmed.isEmpty ? "launchctl (\(run.status))" : run.output.trimmed
   }
 
   static func remove(_ label: String) {
