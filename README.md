@@ -15,64 +15,44 @@ English | [简体中文](README.zh-CN.md)
 
 Turn off Apple Intelligence and delete its models. The app starts with just that. If you want to debloat further, it can also stop the analytics and ads, quiet the pop-ups, switch off other apps' background updaters and get disk space back. You see every change before it happens, and every change can be undone.
 
-<p align="center">
-  <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="Download for Mac" width="236" height="56"></a>
-</p>
-
-<p align="center">
-  <a href="https://omlahore.github.io/RemoveMacAI/">omlahore.github.io/RemoveMacAI</a>
-</p>
+**This [fork](https://github.com/Ysasmendi/RemoveMacAI) includes every feature without an activation key, subscription or account.** [Build this version](#install) to use it. Downloads from the [original project](https://github.com/omlahore/RemoveMacAI) follow its own licensing model.
 
 Built on [pared](https://github.com/4evy/pared) by 4evy, who did the hard work first: mapping Apple's asset service, the model sets and the settings keys the Apple Intelligence part relies on.
 
 [The Verge](https://www.theverge.com/ai-artificial-intelligence/1004672/mac-delete-apple-intelligence-ai-tool), [Ars Technica](https://arstechnica.com/apple/2026/10/command-line-tool-quickly-removes-apple-intelligence-from-macos-27/), [The Register](https://www.theregister.com/ai-and-ml/2026/10/05/get-rid-of-apples-ai-bloatware-and-reclaim-12-gb-of-storage-with-this-open-source-tool/5301213), [MacRumors](https://www.macrumors.com/2026/10/05/apple-intelligence-removal-tool-frees-mac-storage/), [AppleInsider](https://appleinsider.com/articles/26/10/05/dumb-down-your-mac-save-12gb-by-removing-apple-intelligence) and [Help Net Security](https://www.helpnetsecurity.com/2026/10/05/removemacai-turn-off-apple-intelligence/) have written about RemoveMacAI, and [Daring Fireball](https://daringfireball.net/linked/2026/10/06/cli-tool-removes-apple-intelligence-from-macos-27) linked to it.
 
-RemoveMacAI is free, and I make it on my own. If it helped you, you can [sponsor it on GitHub](https://github.com/sponsors/omlahore).
+## Automation
 
-## RemoveMacAI Pro
+Open **Automation** in the sidebar. Choose each option independently, even when **Show More Tools** is off.
 
-Everything above stays free. Pro is for keeping a Mac the way you set it up:
+- **Put settings back after macOS updates** restores the per-user settings you changed with RemoveMacAI and reports when the configuration profile needs approval again. With this off, you can still review and restore changes manually.
+- **Clean up every Sunday** moves your Xcode build data and device support files, iPhone and iPad updates, and old macOS installers to the Trash. It leaves other users' files alone.
+- **Stop the personal knowledge graph** empties the personal graph and checks it at every login, even if automatic repair is off. This requires macOS 27 or later and Full Disk Access. Review the change before applying it. Undo lets macOS rebuild the graph.
 
-- After a macOS update, it puts back the settings the update reset, and tells you when the profile needs approving again because the update added Apple Intelligence features.
-- Every Sunday, it moves files that rebuild themselves to the Trash: Xcode build data and device support, iPhone and iPad updates, and old macOS installers. It only touches files you own, so it never asks for your password, and nothing is deleted until you empty the Trash.
-
-Pro is $49 once, $19 a year or $2.99 a month for up to three Macs, or $99 a year for a team of up to ten Macs, and you can [get a key here](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme). Activate it on the RemoveMacAI Pro page in the app, or with the command line:
-
-```
-removemacai pro activate <key>
-removemacai pro watch on
-removemacai pro clean on
-```
-
-The key is checked with Polar once, when you activate it. A monthly key also asks you to press Confirm once a month, which checks it again. Apart from that Pro works offline, and `removemacai pro deactivate` frees the key for another Mac.
+All three start off on a new install. Existing settings and scheduled jobs still work. Use `removemacai automation status` to see the schedule. The older `removemacai pro` spelling still works for existing scripts.
 
 ## Install
 
-### The app
+For a tested commit, download `RemoveMacAI-macos-arm64` from its successful [CI run](https://github.com/Ysasmendi/RemoveMacAI/actions/workflows/ci.yml). Extract the download and open the enclosed `RemoveMacAI.zip`. Move the app to Applications before turning on scheduled jobs.
 
-Open Terminal (Applications > Utilities), paste this line and press Return:
+### Build from source
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app
-```
-
-It downloads the latest release, checks its SHA-256 checksum, puts RemoveMacAI in Applications and opens it.
-
-To download it yourself instead, get `RemoveMacAI.zip` from the [latest release](https://github.com/omlahore/RemoveMacAI/releases/latest), unzip it and drag RemoveMacAI to Applications. The app is not notarized, so the first time you open it macOS says it can't verify it. Open System Settings > Privacy & Security, scroll down and click Open Anyway.
-
-### The command line
+On an Apple silicon Mac with the Xcode command line tools, open Terminal in the source folder for this fork and run
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash
+tools/build-app.sh
 ```
 
-This runs the command-line version from a temporary folder and installs nothing. With Homebrew:
+Move `.build/RemoveMacAI.app` to Applications **before** enabling scheduled jobs so they can find it. Open the app and choose **RemoveMacAI > Install Command Line Tool…** if you also want the `removemacai` command. The two interfaces share your settings and undo history.
+
+You can also run the command-line tool directly from this checkout.
 
 ```sh
-brew install omlahore/tap/removemacai
+swift build -c release
+"$(swift build -c release --show-bin-path)/removemacai" automation status
 ```
 
-The app and the command line are the same program and share the same undo history. If you installed the app from the zip, choose RemoveMacAI > Install Command Line Tool… to get the `removemacai` command too.
+The [releases page](https://github.com/Ysasmendi/RemoveMacAI/releases), installer and optional update checks refer to this fork. The installer requires a published release.
 
 ## What it does
 
@@ -120,6 +100,11 @@ Two presets get you started. **Recommended** turns Apple Intelligence, analytics
 | `removemacai undo <tweaks>` | Undo tweaks by name |
 | `removemacai background` | List other apps' background items; `off` or `on` with their labels |
 | `removemacai clean` | Show the space you can get back; name items to move them to the Trash |
+| `removemacai automation status` | Show automatic repair and weekly clean-up settings |
+| `removemacai automation watch on\|off` | Enable or disable automatic repair after macOS updates |
+| `removemacai automation clean on [<names>]` | Schedule all eligible categories, or select `derived-data`, `device-support`, `ios-firmware` or `installers` |
+| `removemacai automation clean off` | Stop the weekly clean-up |
+| `removemacai apply knowledge-graph` | Stop the personal knowledge graph, or use `undo knowledge-graph` to let it rebuild |
 | `removemacai export <file>` | Write the configuration profile for an MDM |
 | `removemacai export <file> --for iphone\|ipad` | Write an iPhone or iPad profile |
 | `removemacai revert` | Undo everything RemoveMacAI changed |
@@ -165,7 +150,7 @@ An unsupervised phone only honors the Siri and ChatGPT switches.
 - **Models** are removed through Apple's asset service, and the profile points their downloads at a folder that doesn't exist on Apple's own download server, so macOS can't fetch them again.
 - **Storage** cleanup moves files to the Trash, so they aren't gone until you empty it. Unavailable simulators and Time Machine local snapshots are deleted right away by `simctl` and `tmutil`.
 
-System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. It makes no network requests, except to GitHub when you choose Check for Updates… or turn on the weekly check in the app, and to Polar when you activate a Pro key or confirm a monthly one.
+System Integrity Protection stays on, nothing under `/System` is modified, and RemoveMacAI collects no data. All features work offline. The optional update check contacts GitHub when you choose Check for Updates… or enable weekly checks in the app.
 
 ## What it doesn't do
 
@@ -181,7 +166,7 @@ Yes. Dictation is a separate setting, and its speech models are not removed.
 Open a photo in Photos, choose **Edit**, then **Tools > Clean Up**. Photos Clean Up is not a separate switch in System Settings.
 
 **Do macOS updates undo the changes?**
-The profile persists across updates. If an update resets one of the other settings, RemoveMacAI shows it as not applied and you can apply it again.
+The profile persists across updates. You can restore settings an update reset manually or have RemoveMacAI restore them at login under **Automation**.
 
 **A macOS update stops partway through its download.**
 A profile made by RemoveMacAI 1.3.3 or earlier can cause this: macOS keeps retrying the Apple Intelligence models it blocks for about 2 hours with the Mac awake, then installs the update ([#109](https://github.com/omlahore/RemoveMacAI/issues/109)). To avoid the wait, get the latest version, run `removemacai off` and approve the new profile at least 3 hours before you update macOS. If you keep some features on, add the same `--keep` as before. A download that already started keeps retrying the old address until it times out, even after a restart.
@@ -206,12 +191,12 @@ Apple silicon.
 |---|---|
 | 27 | Supported, tested on 27.0. On 27.0.1, use 0.2.3 or later. |
 | 26 | Runs since 1.1.0. Most of the testing has been on 27. |
-| 15.1 and later (Sequoia) | In testing, use [1.2.0-beta.1](https://github.com/omlahore/RemoveMacAI/releases/tag/v1.2.0-beta.1). Spatial Photos isn't on 15, so it's left out there. |
+| 15.1 and later (Sequoia) | Experimental support. Spatial Photos isn't on 15, so it's left out there. |
 | 15.0 and earlier | Not supported, Apple Intelligence starts in 15.1 |
 
 ## Uninstall
 
-Run `removemacai revert` or click Undo Everything in the app, then delete the app or run `brew uninstall removemacai`.
+Turn off automatic repair, weekly cleanup and any weekly update check. Run `removemacai revert` or click Undo Everything in the app, then delete the app.
 
 ## Acknowledgements
 

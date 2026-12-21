@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- All features in this fork work offline without an activation key. The Automation page replaces the store. Scheduled repairs, weekly cleanup and personal knowledge graph protection remain optional.
+- Use `removemacai automation` to manage scheduled jobs. Existing `pro watch` and `pro clean` commands and saved preferences still work.
+- The installer and optional update check use this fork’s releases.
+
+The entries below describe the original project's releases.
+
 ## 1.4.1
 
 - On the Apple Intelligence page, a warning shows when half or more of the features are switched on under "Keep anything you use". A switch that's on there keeps the feature, which is the opposite of the rest of the app (#127).

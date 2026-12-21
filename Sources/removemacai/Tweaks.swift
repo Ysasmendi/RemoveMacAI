@@ -195,7 +195,7 @@ enum Tweaks {
     Tweak(
       id: "knowledge-graph", group: .privacy, title: "Stop the personal knowledge graph",
       detail: "Stops macOS building its database of the people, places and messages in your life, and empties the one it has.",
-      caveat: "Pro. Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again.",
+      caveat: "Needs Full Disk Access. Siri and Spotlight may suggest people and places less well. Apps and Siri still keep their own activity logs on your Mac. Undo lets macOS build the database again.",
       changes: [.knowledgeGraph], since: (27, 0)),
 
     // MARK: Annoyances

@@ -10,15 +10,45 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # The Apple silicon queue can time out before a runner starts. Retrying
+    # on Intel still produces the arm64 app and runs the same tests natively.
+    runs-on: ${{ github.run_attempt == 1 && 'macos-26' || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@v7
       - name: Build
-        run: swift build -c release --arch arm64 -Xswiftc -warnings-as-errors
+        run: |
+          swift build -c release -Xswiftc -warnings-as-errors
+          if [[ "$(uname -m)" != arm64 ]]; then
+            swift build -c release --arch arm64 -Xswiftc -warnings-as-errors
+          fi
       - name: Self-test
-        run: "$(swift build -c release --arch arm64 --show-bin-path)/removemacai selftest"
+        run: |
+          cli="$(swift build -c release --show-bin-path)/removemacai"
+          "$cli" selftest
+          "$cli" automation status
+          "$cli" pro status
       - name: App bundle
-        run: tools/build-app.sh
+        run: |
+          tools/build-app.sh
+          ditto -c -k --keepParent .build/RemoveMacAI.app RemoveMacAI.zip
+          shasum -a 256 RemoveMacAI.zip | tee RemoveMacAI.zip.sha256
+      - name: Verify the archived app
+        run: |
+          ditto -x -k RemoveMacAI.zip "$RUNNER_TEMP/verified"
+          app="$RUNNER_TEMP/verified/RemoveMacAI.app"
+          codesign --verify --strict "$app"
+          lipo "$app/Contents/MacOS/RemoveMacAI" -verify_arch arm64
+          cmp .build/RemoveMacAI.app/Contents/MacOS/RemoveMacAI "$app/Contents/MacOS/RemoveMacAI"
+      - name: Save the tested Mac app
+        uses: actions/upload-artifact@v7
+        with:
+          name: RemoveMacAI-macos-arm64
+          path: |
+            RemoveMacAI.zip
+            RemoveMacAI.zip.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
   agent-commits:
     if: github.event_name == 'pull_request'

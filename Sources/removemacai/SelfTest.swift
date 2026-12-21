@@ -570,50 +570,83 @@ func selfTest() -> Bool {
       "switching a partly applied tweak on and off undoes it")
   }
 
-  func activated(_ status: Int, _ json: [String: Any]) -> String {
-    switch Pro.activation(status: status, json: json) {
-    case .success(let (id, monthly)): return id + (monthly ? " monthly" : "")
-    case .failure(let error): return "\(error)"
+  let automationStatus = Shell.run(executable, ["automation", "status"])
+  let oldStatus = Shell.run(executable, ["pro", "status"])
+  check(automationStatus.ok && oldStatus.ok && oldStatus.output == automationStatus.output
+    && automationStatus.output.contains("After macOS updates") && automationStatus.output.contains("Weekly clean-up"),
+    "both spellings of the automation command report the settings without activation")
+  let legacy = Data(#"{"key":"old","activation":"old","confirmBy":1,"watch":true,"lastBuild":"older","weeklyClean":["installers"]}"#.utf8)
+  do {
+    let saved = try JSONDecoder().decode(Automation.State.self, from: legacy)
+    let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(saved)) as? [String: Any]
+    check(saved.watch && saved.lastBuild == "older" && saved.weeklyClean == ["installers"]
+      && json?.count == 3 && json?["watch"] as? Bool == true && json?["lastBuild"] as? String == "older"
+      && json?["weeklyClean"] as? [String] == ["installers"],
+      "older settings survive without keeping activation details or expiration dates")
+    let defaults = try JSONDecoder().decode(Automation.State.self, from: Data("{}".utf8))
+    check(!defaults.watch && defaults.weeklyClean.isEmpty && defaults.lastBuild == nil,
+      "new and incomplete settings leave scheduled changes off")
+  } catch { check(false, "reading older automation settings: \(error)") }
+
+  // Exercise the real commands and property lists without loading any jobs.
+  do {
+    let realAgents = Automation.agentsFolder
+    let realLaunchctl = Engine.launchctl
+    Engine.folder = scratch
+    Automation.agentsFolder = scratch.appendingPathComponent("LaunchAgents").path
+    Engine.launchctl = { _ in .init(status: 0, output: "") }
+    defer {
+      Automation.agentsFolder = realAgents
+      Engine.launchctl = realLaunchctl
+      Engine.folder = realFolder
+      try? FileManager.default.removeItem(at: scratch)
     }
+    func arguments(_ label: String) -> [String]? {
+      Automation.installedAgent(label)?["ProgramArguments"] as? [String]
+    }
+    check(Automation.load() == Automation.State()
+      && Automation.command(["watch", "on"]) && Automation.load().watch
+      && arguments(Automation.watchLabel) == [Automation.binary, "automation", "check"],
+      "a new install can schedule repairs at login")
+    check(Automation.command(["clean", "on", "derived-data"]) && Automation.load().weeklyClean == ["derived-data"]
+      && arguments(Automation.cleanLabel) == [Automation.binary, "automation", "sweep"],
+      "weekly cleaning can be scheduled for just the selected files")
+    check(Automation.command(["watch", "off"]) && !Automation.load().watch && arguments(Automation.watchLabel) == nil
+      && Automation.load().weeklyClean == ["derived-data"] && Automation.command(["clean", "off"])
+      && arguments(Automation.cleanLabel) == nil && Automation.load() == Automation.State(),
+      "each scheduled job can be disabled independently")
+    Engine.launchctl = { _ in .init(status: 1, output: "could not load job") }
+    check(Automation.setWatch(true) != nil && Automation.setWeeklyClean(["installers"]) != nil
+      && Automation.load() == Automation.State() && arguments(Automation.watchLabel) == nil
+      && arguments(Automation.cleanLabel) == nil, "a failed schedule leaves no active setting or stale agent")
+    Engine.launchctl = { _ in .init(status: 0, output: "") }
+    let oldAgent = Automation.install(Automation.watchLabel, arguments: ["pro", "check"], weekly: false)
+    var starts = 0
+    Engine.launchctl = { args in
+      if args.first == "bootstrap" {
+        starts += 1
+        if starts == 1 { return .init(status: 1, output: "could not load job") }
+      }
+      return .init(status: 0, output: "")
+    }
+    check(oldAgent == nil && Automation.setWatch(true) != nil && !Automation.load().watch && starts == 2
+      && arguments(Automation.watchLabel) == [Automation.binary, "pro", "check"],
+      "a failed update restores the previous login agent")
+    let oldFile = scratch.appendingPathComponent("pro.json")
+    try? legacy.write(to: oldFile)
+    try? FileManager.default.removeItem(at: Automation.url)
+    let imported = Automation.load()
+    check(imported.watch && imported.weeklyClean == ["installers"] && Automation.save(Automation.State()) == nil
+      && Automation.load() == Automation.State() && (try? Data(contentsOf: oldFile)) == legacy,
+      "new settings take precedence without modifying the previous version's file")
   }
-  check(activated(200, ["id": "act", "license_key": ["status": "granted"]]) == "act"
-    && activated(404, [:]) == "\(Pro.LicenseError.notFound)"
-    && activated(403, ["detail": "limit reached"]) == "\(Pro.LicenseError.refused("limit reached"))",
-    "a Polar activation gives its id, and a missing or refused key says why")
-  check(activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": Pro.monthlyBenefitID]]) == "act monthly"
-    && activated(200, ["id": "act", "license_key": ["status": "granted", "benefit_id": "other"]]) == "act",
-    "a monthly key is told apart from yearly and lifetime keys")
-  var monthly = Pro.State()
-  monthly.key = "k"
-  monthly.confirmBy = Date(timeIntervalSince1970: 1000)
-  var lifetime = Pro.State()
-  lifetime.key = "k"
-  check(monthly.on(at: Date(timeIntervalSince1970: 999)) && !monthly.on(at: Date(timeIntervalSince1970: 1000))
-    && monthly.paused(at: Date(timeIntervalSince1970: 1000)) && lifetime.on() && !lifetime.paused() && !Pro.State().on(),
-    "a monthly key pauses Pro after its confirm date, and other keys never pause")
-  if case .success = Pro.confirmation(status: 200, json: ["status": "granted"]),
-     case .failure(.ended) = Pro.confirmation(status: 200, json: ["status": "revoked"]),
-     case .failure(.ended) = Pro.confirmation(status: 404, json: [:]) {
-    check(true, "confirming a monthly key keeps Pro on, and an ended subscription turns it off")
-  } else {
-    check(false, "confirming a monthly key keeps Pro on, and an ended subscription turns it off")
-  }
-  if case .failure(.refused) = Pro.activation(status: 200, json: ["id": "act", "license_key": ["status": "revoked"]]) {
-    check(true, "a revoked license key doesn't unlock Pro")
-  } else {
-    check(false, "a revoked license key doesn't unlock Pro")
-  }
-  check(Pro.forSale || Pro.activate("anything") == .notForSale, "a key isn't sent anywhere while Pro isn't on sale")
+
   if let local = Tweaks.all.first(where: { !$0.inProfile && $0.changes != [.knowledgeGraph] }), let profiled = Tweaks.all.first(where: { $0.inProfile }) {
     let journaled: Set<String> = [local.id, profiled.id]
-    check(Pro.drifted(journaled: journaled, state: { _ in .notApplied }).map(\.id) == [local.id]
-      && Pro.drifted(journaled: journaled, state: { _ in .applied }).isEmpty
-      && Pro.drifted(journaled: [], state: { _ in .notApplied }).isEmpty,
+    check(Automation.drifted(journaled: journaled, state: { _ in .notApplied }).map(\.id) == [local.id]
+      && Automation.drifted(journaled: journaled, state: { _ in .applied }).isEmpty
+      && Automation.drifted(journaled: [], state: { _ in .notApplied }).isEmpty,
       "after an update only per-user settings RemoveMacAI changed are put back")
-  }
-  if let graph = Tweaks.tweak(KnowledgeGraph.key), !Pro.unlocked {
-    check(Pro.drifted(journaled: [graph.id], state: { _ in .notApplied }).isEmpty,
-      "without Pro the knowledge graph isn't offered back after an update")
   }
   if getuid() != 0, let local = Tweaks.all.first(where: { !$0.inProfile && $0.changes != [.knowledgeGraph] }) {
     let realFolder = Engine.folder
@@ -625,37 +658,44 @@ func selfTest() -> Bool {
     var journal = Engine.Journal()
     journal.entries["k"] = .init(tweak: local.id, date: Date(), previous: .pref(nil))
     Engine.save(journal)
-    let firstLook = Pro.resetByUpdate(state: { _ in .notApplied })
-    let sameBuild = Pro.resetByUpdate(state: { _ in .notApplied })
-    var state = Pro.load()
+    let firstLook = Automation.resetByUpdate(state: { _ in .notApplied })
+    let sameBuild = Automation.resetByUpdate(state: { _ in .notApplied })
+    var state = Automation.load()
     state.lastBuild = "older"
-    Pro.save(state)
-    let updated = Pro.resetByUpdate(state: { _ in .notApplied }).map(\.id)
-    state.lastBuild = "older"
-    state.key = "k"
-    Pro.save(state)
-    check(firstLook.isEmpty && sameBuild.isEmpty && updated == [local.id] && Pro.resetByUpdate(state: { _ in .notApplied }).isEmpty,
-      "without Pro, settings a macOS update reset are pointed out once per update")
+    Automation.save(state)
+    let updated = Automation.resetByUpdate(state: { _ in .notApplied }).map(\.id)
+    check(firstLook.isEmpty && sameBuild.isEmpty && updated == [local.id] && Automation.resetByUpdate(state: { _ in .notApplied }).isEmpty,
+      "manual repair is offered once per update when automatic repair is off")
+    state.watch = true
+    Automation.save(state)
+    check(Automation.resetByUpdate(state: { _ in .notApplied }).isEmpty && Automation.load().lastBuild == "older",
+      "a status check leaves the update for the enabled login agent to repair")
   }
-  let loginAgent = Pro.agent(label: Pro.watchLabel, arguments: ["x"], weekly: false)
-  let weeklyAgent = Pro.agent(label: Pro.cleanLabel, arguments: ["x"], weekly: true)
+  let loginAgent = Automation.agent(label: Automation.watchLabel, arguments: ["x"], weekly: false)
+  let weeklyAgent = Automation.agent(label: Automation.cleanLabel, arguments: ["x"], weekly: true)
   check(loginAgent["RunAtLoad"] as? Bool == true && loginAgent["StartCalendarInterval"] == nil
     && weeklyAgent["RunAtLoad"] == nil && weeklyAgent["StartCalendarInterval"] != nil,
     "the update watch runs at login and the clean-up once a week")
-  check(Pro.stable("/opt/homebrew/Cellar/removemacai/1.3.5/bin/removemacai") == "/opt/homebrew/opt/removemacai/bin/removemacai"
-    && Pro.stable("/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI") == "/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI",
+  check(Automation.stable("/opt/homebrew/Cellar/removemacai/1.3.5/bin/removemacai") == "/opt/homebrew/opt/removemacai/bin/removemacai"
+    && Automation.stable("/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI") == "/Applications/RemoveMacAI.app/Contents/MacOS/RemoveMacAI",
     "background agents survive a Homebrew upgrade")
-  let oldState = try? JSONDecoder().decode(Pro.State.self, from: Data(#"{"key":"k"}"#.utf8))
-  check(oldState?.key == "k" && oldState?.watch == false && oldState?.weeklyClean == [],
-    "a Pro state file missing newer fields still reads")
   var rootOwned = StorageItem(id: "test", title: "test", detail: "")
   rootOwned.paths = ["/usr"]
-  check(Pro.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
+  check(Automation.ownPaths(rootOwned).paths.isEmpty, "the weekly clean-up skips files another user owns, so it never asks for a password")
 
   do {
     let real = (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService)
+    let realAgents = Automation.agentsFolder
+    let realLaunchctl = Engine.launchctl
+    Engine.folder = scratch
+    Automation.agentsFolder = scratch.appendingPathComponent("LaunchAgents").path
+    Engine.launchctl = { _ in .init(status: 0, output: "") }
     let root = FileManager.default.temporaryDirectory.appendingPathComponent("removemacai-selftest-\(UUID().uuidString)").path
     defer {
+      Engine.folder = realFolder
+      Automation.agentsFolder = realAgents
+      Engine.launchctl = realLaunchctl
+      try? FileManager.default.removeItem(at: scratch)
       try? FileManager.default.removeItem(atPath: root)
       (KnowledgeGraph.folder, KnowledgeGraph.entities, KnowledgeGraph.stopServices, KnowledgeGraph.startService) = real
     }
@@ -664,7 +704,7 @@ func selfTest() -> Bool {
     check(KnowledgeGraph.state(journaled: false) == .notApplied, "a Mac without a knowledge graph shows the switch as off")
     try? FileManager.default.createDirectory(atPath: root + "/Artifacts/siri", withIntermediateDirectories: true)
     for name in ["views.db", "graph.db", "keyvalue.db", "Artifacts/siri/view.db", "entities.sqlite3"] {
-      FileManager.default.createFile(atPath: root + "/" + name, contents: nil)
+      _ = FileManager.default.createFile(atPath: root + "/" + name, contents: nil)
     }
     do {
       let views = try KnowledgeGraph.Database(root + "/views.db", write: true)
@@ -693,7 +733,7 @@ func selfTest() -> Bool {
         CREATE TRIGGER Person_ad AFTER DELETE ON Person BEGIN INSERT INTO Person_fts(Person_fts, rowid, name) VALUES ('delete', old.rowid, old.name); END;
         """)
       try? FileManager.default.createDirectory(atPath: root + "/Artifacts/siri/remembers", withIntermediateDirectories: true)
-      FileManager.default.createFile(atPath: root + "/Artifacts/siri/remembers/view.db", contents: nil)
+      _ = FileManager.default.createFile(atPath: root + "/Artifacts/siri/remembers/view.db", contents: nil)
       let remembers = try KnowledgeGraph.Database(root + "/Artifacts/siri/remembers/view.db", write: true)
       try remembers.run("""
         CREATE TABLE interactions (id TEXT, bundleId TEXT);
@@ -713,7 +753,16 @@ func selfTest() -> Bool {
       check(try KnowledgeGraph.access() == .ok && KnowledgeGraph.access() == .ok && (try views.int("SELECT count(*) FROM viewState")) == 3,
         "checking access twice keeps working without closing the database")
       let before = KnowledgeGraph.state(journaled: false)
-      let problems = KnowledgeGraph.apply()
+      let tweak = Tweaks.tweak(KnowledgeGraph.key)!
+      var journal = Engine.Journal()
+      let problems = Engine.apply(tweak, journal: &journal)
+      Engine.save(journal)
+      let loginPath = Automation.agentPath(Automation.watchLabel)
+      check(tweak.presets.isEmpty && journal.entries[KnowledgeGraph.key] != nil && !Automation.load().watch
+        && (getuid() == 0 || FileManager.default.fileExists(atPath: loginPath)),
+        "opting into graph protection alone sets up its login check")
+      check(Automation.drifted(journaled: [tweak.id], state: { _ in .partial }).map(\.id) == [tweak.id],
+        "a graph reset by macOS can be repaired without activation")
       let after = KnowledgeGraph.state(journaled: true)
       // What macOS does on its own: re-enable a view, and write to the graph.
       try views.run("UPDATE viewState SET enabledStatus = 0")
@@ -730,15 +779,27 @@ func selfTest() -> Bool {
       check(KnowledgeGraph.state(journaled: true) == .partial, "people left behind in the knowledge graph are noticed")
       try people.run("DROP TRIGGER Person_ad; DELETE FROM Person")
       check(KnowledgeGraph.state(journaled: true) == .applied, "the knowledge graph switch shows as on once they are gone")
+      check(Automation.setWatch(true) == nil && Automation.setWatch(false) == nil
+        && FileManager.default.fileExists(atPath: loginPath),
+        "disabling update repairs keeps the login check for a stopped graph")
       var resets = 0
-      Pro.pause = { _ in
+      Automation.pause = { _ in
         resets += 1
         if resets == 1 { try? views.run("DROP TRIGGER removemacai_views_insert; DROP TRIGGER removemacai_views_update; UPDATE viewState SET enabledStatus = 0") }
       }
-      Pro.keepKnowledgeGraph(journaled: true, tries: 3)
-      Pro.pause = { Thread.sleep(forTimeInterval: $0) }
-      check(resets == 2 && KnowledgeGraph.state(journaled: true) == .applied,
+      Automation.check()
+      Automation.pause = { Thread.sleep(forTimeInterval: $0) }
+      check(resets == 5 && KnowledgeGraph.state(journaled: true) == .applied,
         "the knowledge graph switch is put back when macOS turns it on again after login")
+      var waits = 0
+      Automation.pause = { _ in
+        waits += 1
+        Engine.save(Engine.Journal())
+      }
+      Automation.check()
+      Automation.pause = { Thread.sleep(forTimeInterval: $0) }
+      check(waits == 1, "an in-progress login check stops after the user undoes graph protection")
+      Engine.save(journal)
       try graph.run("DROP TRIGGER removemacai_entity")
       check(KnowledgeGraph.state(journaled: true) == .applied, "an empty table macOS recreated without its guard still counts as stopped")
       try graph.run("INSERT INTO entity VALUES ('person')")
@@ -747,9 +808,10 @@ func selfTest() -> Bool {
       KnowledgeGraph.startService = {
         started = true
         try? FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
-        FileManager.default.createFile(atPath: root + "/views.db", contents: nil)
+        _ = FileManager.default.createFile(atPath: root + "/views.db", contents: nil)
       }
-      check(KnowledgeGraph.revert().isEmpty && started && !FileManager.default.fileExists(atPath: root + "/graph.db")
+      check(Engine.revert(tweak, journal: &journal).isEmpty && started && journal.entries[KnowledgeGraph.key] == nil
+        && !FileManager.default.fileExists(atPath: loginPath) && !FileManager.default.fileExists(atPath: root + "/graph.db")
         && KnowledgeGraph.state(journaled: false) == .notApplied,
         "undoing the knowledge graph switch makes macOS build it again")
     } catch { check(false, "the knowledge graph switch: \(error)") }
