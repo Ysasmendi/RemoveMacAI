@@ -194,7 +194,7 @@
   @media (max-width: 860px) {
     .board-wrap, .pair, .pair.flip { grid-template-columns: 1fr; gap: 36px; }
     .pair.flip .text { order: 0; }
-    .way { grid-template-columns: 1fr; gap: 10px; }
+    .way { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     section { padding-top: 88px; }
     .bar nav a.hide-sm { display: none; }
   }
