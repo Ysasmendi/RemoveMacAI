@@ -9,7 +9,12 @@ cd "$(dirname "$0")/.."
 
 swift build -c release --arch arm64
 bin="$(swift build -c release --arch arm64 --show-bin-path)/removemacai"
-version="$("$bin" --version)"
+# An Intel host can build the arm64 app but needs a native CLI to read its version.
+if [[ "$(uname -m)" == arm64 ]]; then
+  version="$("$bin" --version)"
+else
+  version="$(swift run -c release removemacai --version)"
+fi
 
 app=".build/RemoveMacAI.app"
 rm -rf "$app" .build/AppIcon.iconset
