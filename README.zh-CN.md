@@ -8,6 +8,10 @@
 
 ## 安装
 
+你可以从对应的 [CI 构建记录](https://github.com/Ysasmendi/RemoveMacAI/actions/workflows/ci.yml)下载测试通过的 `RemoveMacAI-macos-arm64`。解压下载的文件后，再解压其中的 `RemoveMacAI.zip`，将应用移到“应用程序”。
+
+### 从源代码构建
+
 在安装了 Xcode 命令行工具的 Apple 芯片 Mac 上，打开“终端”，进入本仓库的源代码目录，然后运行
 
 ```sh

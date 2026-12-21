@@ -33,6 +33,10 @@ All three start off on a new install. Existing settings and scheduled jobs still
 
 ## Install
 
+For a tested commit, download `RemoveMacAI-macos-arm64` from its successful [CI run](https://github.com/Ysasmendi/RemoveMacAI/actions/workflows/ci.yml). Extract the download and open the enclosed `RemoveMacAI.zip`. Move the app to Applications before turning on scheduled jobs.
+
+### Build from source
+
 On an Apple silicon Mac with the Xcode command line tools, open Terminal in the source folder for this fork and run
 
 ```sh
