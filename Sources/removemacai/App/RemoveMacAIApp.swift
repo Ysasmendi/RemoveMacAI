@@ -29,7 +29,7 @@ struct RemoveMacAIApp: App {
       CommandGroup(replacing: .help) {
         Button("How RemoveMacAI Works") { model.openWelcome() }
         Divider()
-        Link("RemoveMacAI on GitHub", destination: URL(string: "https://github.com/omlahore/RemoveMacAI")!)
+        Link("RemoveMacAI on GitHub", destination: URL(string: "https://github.com/Ysasmendi/RemoveMacAI")!)
         Link("Report a Problem", destination: URL(string: "https://github.com/omlahore/RemoveMacAI/issues/new/choose")!)
         Divider()
         Link("Sponsor RemoveMacAI", destination: URL(string: "https://github.com/sponsors/omlahore")!)
@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         returnID: AEReturnID(kAutoGenerateReturnID), transactionID: AETransactionID(kAnyTransactionID))
       _ = try? reopen.sendEvent(options: [.noReply], timeout: 1)
     }
-    Pro.repairAgents()
+    Automation.repairAgents()
     #if DEBUG
       if let dir = ProcessInfo.processInfo.environment["REMOVEMACAI_SNAPSHOTS"] { Snapshots.run(into: dir) }
     #endif

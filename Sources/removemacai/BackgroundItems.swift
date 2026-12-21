@@ -74,7 +74,7 @@ enum BackgroundItems {
     ("/Library/LaunchDaemons", true),
   ]
 
-  /// Every third-party agent and daemon, Apple's own and Pro's left out.
+  /// Every third-party agent and daemon, Apple's and RemoveMacAI's left out.
   static func scan() -> [BackgroundItem] {
     var items: [BackgroundItem] = []
     for (folder, system) in folders {

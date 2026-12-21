@@ -3,8 +3,8 @@ import Foundation
 /// The newest release on GitHub. Only asked when someone chooses Check for
 /// Updates, or turned on the weekly check.
 enum Updates {
-  static let latestURL = URL(string: "https://api.github.com/repos/omlahore/RemoveMacAI/releases/latest")!
-  static let releasesPage = URL(string: "https://github.com/omlahore/RemoveMacAI/releases/latest")!
+  static let latestURL = URL(string: "https://api.github.com/repos/Ysasmendi/RemoveMacAI/releases/latest")!
+  static let releasesPage = URL(string: "https://github.com/Ysasmendi/RemoveMacAI/releases/latest")!
 
   struct Release {
     let version: String
@@ -40,6 +40,7 @@ enum Updates {
     var errorDescription: String? {
       switch self {
       case .status(403), .status(429): return "GitHub is limiting requests right now. Try again in a while."
+      case .status(404): return String(localized: "This fork has no published releases yet.")
       case .status(let code): return "GitHub answered with HTTP \(code)."
       case .notAVersion(let tag): return "The latest release is tagged \"\(tag)\", which isn't a version number."
       }
@@ -49,10 +50,10 @@ enum Updates {
   // MARK: weekly check
 
   static let label = "io.github.omlahore.removemacai.updates"
-  static var weekly: Bool { FileManager.default.fileExists(atPath: Pro.agentPath(label)) }
+  static var weekly: Bool { FileManager.default.fileExists(atPath: Automation.agentPath(label)) }
 
   static func setWeekly(_ on: Bool) {
-    if on { _ = Pro.install(label, arguments: ["updates"], weekly: true) } else { Pro.remove(label) }
+    if on { _ = Automation.install(label, arguments: ["updates"], weekly: true) } else { Automation.remove(label) }
   }
 
   /// Runs every Sunday: says once that a newer version is out.
@@ -64,7 +65,7 @@ enum Updates {
         UserDefaults.standard.string(forKey: key) != release.version
       else { return }
       UserDefaults.standard.set(release.version, forKey: key)
-      Pro.notify(String(localized: "RemoveMacAI \(release.version) is available. Open the app and choose Check for Updates."))
+      Automation.notify(String(localized: "RemoveMacAI \(release.version) is available. Open the app and choose Check for Updates."))
     }
     done.wait()
   }

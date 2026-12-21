@@ -32,13 +32,13 @@ let usage = """
     removemacai revert          undo everything RemoveMacAI changed
     removemacai app             open the RemoveMacAI app
 
-  Pro
-    removemacai pro [status]              whether Pro is on, and what it does
-    removemacai pro activate <key>        unlock Pro on this Mac (asks Polar once)
-    removemacai pro watch on|off          put settings back after macOS updates
-    removemacai pro clean on [<names>]|off
-                                          move files that rebuild themselves to the Trash every Sunday
-    removemacai pro deactivate            turn Pro off here, so the key works on another Mac
+  Automation (also available as "pro")
+    removemacai automation [status]       show the current settings
+    removemacai automation watch on|off   put settings back after macOS updates
+    removemacai automation clean on [<names>]|off
+                                          move selected files to the Trash every Sunday
+    removemacai apply knowledge-graph     stop the personal knowledge graph (macOS 27 or later)
+    removemacai undo knowledge-graph      let macOS build the graph again
 
   """
 
@@ -62,7 +62,7 @@ func unknownOption(in args: [String]) -> String? {
 }
 let knownCommands = [
   "status", "off", "on", "revert", "features", "tweaks", "apply", "undo",
-  "background", "clean", "export", "pro", "selftest", "app", "help", "version",
+  "background", "clean", "export", "automation", "pro", "selftest", "app", "help", "version",
 ]
 func commandDistance(_ a: String, _ b: String) -> Int {
   let a = Array(a), b = Array(b)
@@ -118,7 +118,7 @@ if args.isEmpty && Bundle.main.bundleURL.pathExtension == "app" || args.first ==
 }
 
 guard args.first == "selftest" || supportedOS else { Term.fail("RemoveMacAI needs macOS 15.1 or newer") }
-if args.first != "selftest" { Pro.repairAgents() }
+if args.first != "selftest" { Automation.repairAgents() }
 
 switch args.first {
 case "status":
@@ -185,9 +185,9 @@ case "export":
 case "updates":
   Updates.weeklyCheck()
 
-case "pro":
+case "automation", "pro":
   args.removeFirst()
-  exit(Pro.command(args) ? 0 : 1)
+  exit(Automation.command(args) ? 0 : 1)
 case "selftest":
   exit(selfTest() ? 0 : 1)
 case "--version", "-v", "version":
