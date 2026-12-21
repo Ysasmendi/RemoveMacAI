@@ -4,27 +4,17 @@
 
 关闭 Mac 上的 Apple Intelligence，并删除它下载的模型。每项更改在执行前都会先列给你看，之后也都可以撤销。应用免费、开源，界面支持简体中文。
 
-<p align="center">
-  <a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip"><img src="docs/download.svg" alt="下载 Mac 版" width="236" height="56"></a>
-</p>
+此分支的所有功能均可免费使用，无需密钥、订阅或帐户。请使用本仓库的源代码构建应用。
 
 ## 安装
 
-### 应用
-
-从[最新版本](https://github.com/omlahore/RemoveMacAI/releases/latest)下载 `RemoveMacAI.zip`，解压后把 RemoveMacAI 拖到“应用程序”。应用没有经过 Apple 公证，第一次打开时 macOS 会提示无法验证。打开“系统设置” › “隐私与安全”，向下滚动，点击“仍要打开”。
-
-也可以在“终端”里运行下面这行，它会下载最新版本、核对 SHA-256 校验和并打开应用。如果你的网络连不上 raw.githubusercontent.com，请改用上面的 zip。
+在安装了 Xcode 命令行工具的 Apple 芯片 Mac 上，打开“终端”，进入本仓库的源代码目录，然后运行
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app
+tools/build-app.sh
 ```
 
-### 命令行
-
-```sh
-brew install omlahore/tap/removemacai
-```
+请先将 `.build/RemoveMacAI.app` 移到“应用程序”，再开启自动化任务。如需使用 `removemacai` 命令，请在应用的 RemoveMacAI 菜单中选择“安装命令行工具…”。
 
 ## 使用
 
@@ -59,11 +49,22 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 可以。听写是单独的设置，它的语音模型不会被删除。
 
 **RemoveMacAI 会联网吗？**
-它不收集任何数据。只有在你点击“检查更新…”时才会连接 GitHub，在你激活 Pro 密钥或确认月度密钥时才会连接 Polar。
+所有功能均可离线使用。只有在你点击“检查更新…”或开启每周检查时，应用才会连接 GitHub 查询此分支的新版本。
 
-## RemoveMacAI Pro
+## 自动化
 
-以上功能全部免费。Pro 会在每次 macOS 更新后自动恢复被重置的设置，并在每个星期日把可以自行重建的文件移到废纸篓。一次性购买 $49，或每年 $19，或每月 $2.99，最多用于三台 Mac。[获取密钥](https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=readme-zh)
+在侧边栏打开“自动化”。你可以选择在 macOS 更新后自动恢复设置，或在每个星期日将你拥有的 Xcode 构建数据、设备支持文件、iPhone 和 iPad 更新文件以及旧版 macOS 安装器移到废纸篓。
+
+在 macOS 27 或更高版本上，你还可以停止并清空个人知识图谱。此操作需要完全磁盘访问权限。应用会在每次登录时重新检查图谱。撤销后，macOS 可以重建图谱。
+
+```sh
+removemacai automation status
+removemacai automation watch on
+removemacai automation clean on
+removemacai apply knowledge-graph
+```
+
+新安装时，这些功能默认关闭。用 `off` 代替 `on` 可关闭相应任务。用 `removemacai undo knowledge-graph` 可撤销对图谱的更改。旧脚本中的 `removemacai pro` 命令仍然可用。
 
 ## 系统要求
 
@@ -71,6 +72,6 @@ macOS 会按自己的安排删除这些文件，所以“储存空间”可能�
 
 ## 卸载
 
-在应用中点击“全部撤销”，或运行 `removemacai revert`，然后删除应用，或运行 `brew uninstall removemacai`。
+关闭所有自动化任务和每周更新检查，在应用中点击“全部撤销”或运行 `removemacai revert`，然后删除应用。
 
 更多内容（完整功能列表、MDM 部署、iPhone 和 iPad 描述文件、工作原理）请看[英文说明](README.md)。遇到问题可以在 [Issues](https://github.com/omlahore/RemoveMacAI/issues) 里用中文反馈。

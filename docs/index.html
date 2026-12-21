@@ -16,7 +16,7 @@
 <link rel="alternate" hreflang="ja" href="https://omlahore.github.io/RemoveMacAI/ja/">
 <link rel="alternate" hreflang="x-default" href="https://omlahore.github.io/RemoveMacAI/">
 <link rel="icon" href="favicon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://omlahore.github.io/RemoveMacAI/#website","name":"RemoveMacAI","url":"https://omlahore.github.io/RemoveMacAI/"},{"@type":"SoftwareApplication","@id":"https://omlahore.github.io/RemoveMacAI/#app","name":"RemoveMacAI","url":"https://omlahore.github.io/RemoveMacAI/","sameAs":"https://github.com/omlahore/RemoveMacAI","downloadUrl":"https://github.com/omlahore/RemoveMacAI/releases/latest","image":"https://omlahore.github.io/RemoveMacAI/screens/icon.png","operatingSystem":"macOS","applicationCategory":"UtilitiesApplication","license":"https://github.com/omlahore/RemoveMacAI/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Om Lahorey","url":"https://github.com/omlahore"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://omlahore.github.io/RemoveMacAI/#website","name":"RemoveMacAI","url":"https://omlahore.github.io/RemoveMacAI/"},{"@type":"SoftwareApplication","@id":"https://omlahore.github.io/RemoveMacAI/#app","name":"RemoveMacAI","url":"https://omlahore.github.io/RemoveMacAI/","sameAs":"https://github.com/Ysasmendi/RemoveMacAI","downloadUrl":"https://github.com/Ysasmendi/RemoveMacAI/releases","image":"https://omlahore.github.io/RemoveMacAI/screens/icon.png","operatingSystem":"macOS","applicationCategory":"UtilitiesApplication","license":"https://github.com/Ysasmendi/RemoveMacAI/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Om Lahorey","url":"https://github.com/omlahore"}}]}</script>
 <style>
   :root {
     --bg: #fbfbfc;
@@ -215,9 +215,9 @@
     <a class="brand" href="#"><img src="screens/icon.png" alt="">RemoveMacAI</a>
     <nav>
       <a class="hide-sm" href="#what">What it does</a>
-      <a class="hide-sm" href="#pro">Pro</a>
+      <a class="hide-sm" href="#automation">Automation</a>
       <a class="hide-sm" href="#install">Install</a>
-      <a href="https://github.com/omlahore/RemoveMacAI">GitHub</a>
+      <a href="https://github.com/Ysasmendi/RemoveMacAI">GitHub</a>
     </nav>
   </header>
 
@@ -228,19 +228,19 @@
       <p class="lede">RemoveMacAI turns off Apple Intelligence and deletes its models. The app starts with just that. If you want more, it can switch off Mac Analytics and personalized ads, fix small things like the wallpaper click that hides every window, and clear out old installers and caches. You see each change before it happens and can undo it later.</p>
       <p class="credit">Apple Intelligence removal builds on <a href="https://github.com/4evy/pared">pared</a> by 4evy.</p>
       <div class="ctas">
-        <a class="button" href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">
+        <a class="button" href="#install">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V4a1 1 0 0 1 1-1Zm-7 15a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
-          Download for Mac
+          Build for Mac
         </a>
-        <a class="button secondary" href="https://github.com/omlahore/RemoveMacAI">
+        <a class="button secondary" href="https://github.com/Ysasmendi/RemoveMacAI">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
           GitHub <span class="stars" id="stars"></span>
         </a>
       </div>
       <div class="terminal">
-        <p class="label">Or from Terminal:</p>
+        <p class="label">From this fork’s source folder</p>
         <div class="cmd">
-          <code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app</code>
+          <code>tools/build-app.sh</code>
           <button class="copy" type="button">Copy</button>
         </div>
       </div>
@@ -327,25 +327,22 @@
       </div>
     </section>
 
-    <section id="pro">
-      <h2>RemoveMacAI Pro</h2>
-      <p class="intro">Everything above stays free. Pro keeps your Mac the way you set it up, for $49 once, $19 a year or $2.99 a month. Teams can cover up to ten Macs for $99 a year.</p>
+    <section id="automation">
+      <h2>Automation</h2>
+      <p class="intro">All features in this fork work offline without a key or subscription. Open Automation in the sidebar to choose what happens on your Mac.</p>
       <div class="limits">
         <div class="limit">
-          <h3>Settings come back after updates</h3>
-          <p>A macOS update can switch Apple Intelligence features back on. Pro puts back the settings the update reset, and tells you when the profile needs approving again.</p>
+          <h3>Restore settings after updates</h3>
+          <p>At login, RemoveMacAI restores the settings a macOS update reset and tells you if you need to approve the profile again.</p>
         </div>
         <div class="limit">
-          <h3>A clean-up every Sunday</h3>
-          <p>Pro moves Xcode build data, device support files, iPhone and iPad updates and old macOS installers to the Trash. It only touches files you own, so it never asks for your password.</p>
+          <h3>Clean up every Sunday</h3>
+          <p>Move Xcode build data, device support files, iPhone and iPad updates and old macOS installers to the Trash. The weekly cleanup only moves files you own.</p>
         </div>
         <div class="limit">
-          <h3>One key, three Macs</h3>
-          <p>Polar checks the key once, when you activate it, and a monthly key asks you to confirm it once a month. Apart from that Pro works offline, and you can move the key to another Mac. The team key works on ten.</p>
+          <h3>Stop the personal knowledge graph</h3>
+          <p>On macOS 27 or later, <a href="knowledge-graph.html">empty the graph</a> and check it again at login. This requires Full Disk Access and works independently of automatic repair.</p>
         </div>
-      </div>
-      <div class="ctas">
-        <a class="button" href="https://buy.polar.sh/polar_cl_Z54NOJc9JPvxDO9zsGYEZIzKMtxZ4jj2YU1KO1126Dd?utm_source=site">Get RemoveMacAI Pro, $49 once</a>
       </div>
     </section>
 
@@ -362,7 +359,7 @@
         </div>
         <div class="limit">
           <h3>No data collection</h3>
-          <p>RemoveMacAI collects no data and goes online only to ask GitHub for new versions when you want it to, and to check a Pro key with Polar. The source is on GitHub, and every release is built from its tag with a provenance attestation.</p>
+          <p>RemoveMacAI collects no data and goes online only to ask GitHub for new versions when you choose to check for updates or enable weekly checks.</p>
         </div>
       </div>
     </section>
@@ -371,29 +368,17 @@
       <h2>Install</h2>
       <div class="install">
         <div class="way">
-          <h3>The app</h3>
+          <h3>Build the app</h3>
           <div>
-            <p>Paste this in Terminal. It downloads the latest release, checks its checksum, puts RemoveMacAI in Applications and opens it.</p>
-            <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash -s app</code><button class="copy" type="button">Copy</button></div>
-          </div>
-        </div>
-        <div class="way">
-          <h3>Download</h3>
-          <div>
-            <p><a href="https://github.com/omlahore/RemoveMacAI/releases/latest/download/RemoveMacAI.zip">Download RemoveMacAI.zip</a>, unzip it and drag RemoveMacAI to Applications. The app isn't notarized, so the first time you open it, go to System Settings &gt; Privacy &amp; Security and click Open Anyway.</p>
+            <p>On an Apple silicon Mac with the Xcode command line tools, open Terminal in the <a href="https://github.com/Ysasmendi/RemoveMacAI">source folder for this fork</a> and run the build script. Move <code>.build/RemoveMacAI.app</code> to Applications before turning on scheduled jobs.</p>
+            <div class="cmd"><code>tools/build-app.sh</code><button class="copy" type="button">Copy</button></div>
           </div>
         </div>
         <div class="way">
           <h3>Command line</h3>
           <div>
-            <p>The same program, without the app. This command runs it once from a temporary folder and installs nothing.</p>
-            <div class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/omlahore/RemoveMacAI/main/install.sh | bash</code><button class="copy" type="button">Copy</button></div>
-          </div>
-        </div>
-        <div class="way">
-          <h3>Homebrew</h3>
-          <div>
-            <div class="cmd"><code>brew install omlahore/tap/removemacai</code><button class="copy" type="button">Copy</button></div>
+            <p>Choose Install Command Line Tool… in the RemoveMacAI menu. Then check your settings in Terminal.</p>
+            <div class="cmd"><code>removemacai automation status</code><button class="copy" type="button">Copy</button></div>
           </div>
         </div>
         <div class="way">
@@ -412,7 +397,7 @@ removemacai tweaks --json</code></pre>
 <footer>
   <div class="wrap">
     <span>The Apple Intelligence part builds on <a href="https://github.com/4evy/pared">pared</a> by 4evy. MIT licensed.</span>
-    <span>Made by <a href="https://github.com/omlahore">Om Lahore</a> · <a href="https://github.com/omlahore/RemoveMacAI">Source</a> · <a href="https://github.com/omlahore/RemoveMacAI/releases">Releases</a></span>
+    <span>Made by <a href="https://github.com/omlahore">Om Lahore</a> · <a href="https://github.com/Ysasmendi/RemoveMacAI">Source</a> · <a href="https://github.com/Ysasmendi/RemoveMacAI/releases">Releases</a></span>
   </div>
 </footer>
 
@@ -429,7 +414,7 @@ removemacai tweaks --json</code></pre>
   });
 
   // Live star count; the page reads fine without it
-  fetch("https://api.github.com/repos/omlahore/RemoveMacAI")
+  fetch("https://api.github.com/repos/Ysasmendi/RemoveMacAI")
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (repo) {
       if (!repo || !repo.stargazers_count) return;
